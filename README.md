@@ -1,6 +1,8 @@
 # saraban
 
-[![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![npm version](https://img.shields.io/npm/v/saraban.svg)](https://www.npmjs.com/package/saraban)
+[![CI](https://github.com/ohmpzz/sarabun/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ohmpzz/sarabun/actions/workflows/ci.yml)
+[![license](https://img.shields.io/npm/l/saraban.svg)](./LICENSE)
 
 Full-text search for English and Thai in TypeScript, with no dependencies.
 
