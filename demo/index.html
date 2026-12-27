@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>saraban — Thai & English Full-Text Search Demo</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --panel: #1e293b;
+        --border: #334155;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --mark-bg: rgba(56, 189, 248, 0.28);
+        --mark-text: #e0f2fe;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+      }
+      .container {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 4rem;
+      }
+      header h1 {
+        margin: 0 0 0.25rem;
+        font-size: 1.9rem;
+        letter-spacing: -0.02em;
+      }
+      header p {
+        margin: 0 0 1.5rem;
+        color: var(--muted);
+      }
+      .search-box {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem;
+      }
+      .input-row {
+        display: flex;
+        gap: 0.75rem;
+      }
+      input[type="search"] {
+        flex: 1;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        outline: none;
+      }
+      input[type="search"]:focus {
+        border-color: var(--accent);
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 0.85rem;
+        font-size: 0.88rem;
+        color: var(--muted);
+        align-items: center;
+      }
+      .controls label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      select,
+      button {
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 0.35rem 0.6rem;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--accent);
+      }
+      .samples {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.85rem;
+      }
+      .sample-btn {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin: 1.25rem 0;
+      }
+      .stat {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+      }
+      .stat-label {
+        font-size: 0.75rem;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+      .stat-value {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .results {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1rem 1.25rem;
+      }
+      .card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 1rem;
+      }
+      .card h3 {
+        margin: 0 0 0.35rem;
+        font-size: 1.08rem;
+      }
+      .score {
+        font-size: 0.78rem;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .snippet {
+        margin: 0 0 0.6rem;
+        color: #cbd5e1;
+        font-size: 0.94rem;
+      }
+      mark {
+        background: var(--mark-bg);
+        color: var(--mark-text);
+        padding: 0.05em 0.22em;
+        border-radius: 4px;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+      .tag {
+        font-size: 0.74rem;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        padding: 0.15rem 0.5rem;
+        border-radius: 999px;
+        color: var(--muted);
+      }
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 2rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>saraban — Full-Text Search Engine</h1>
+        <p>
+          Zero-dependency TypeScript FST + OSA Damerau-Levenshtein + BM25
+          (Thai &amp; English)
+        </p>
+      </header>
+
+      <section class="search-box">
+        <div class="input-row">
+          <input
+            id="query"
+            type="search"
+            placeholder="ลองค้นหาภาษาไทยหรืออังกฤษ เช่น ระบบค้นหา, trasnducers, น้ำพริก..."
+          />
+        </div>
+        <div class="controls">
+          <label>
+            Fuzzy:
+            <select id="fuzzy">
+              <option value="auto" selected>auto</option>
+              <option value="0">0 (exact)</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+            </select>
+          </label>
+          <label>
+            Operator:
+            <select id="operator">
+              <option value="or" selected>OR</option>
+              <option value="and">AND</option>
+            </select>
+          </label>
+          <label>
+            <input id="prefix" type="checkbox" checked />
+            Prefix autocomplete
+          </label>
+          <label>
+            Dataset:
+            <select id="dataset">
+              <option value="curated" selected>Curated articles (8)</option>
+              <option value="5000">Generated benchmark (5,000)</option>
+            </select>
+          </label>
+        </div>
+        <div class="samples">
+          <button type="button" class="sample-btn" data-q="ระบบค้นหา ภาษาไทย">
+            ระบบค้นหา ภาษาไทย
+          </button>
+          <button
+            type="button"
+            class="sample-btn"
+            data-q="trasnducers levenshtien"
+          >
+            trasnducers levenshtien (typo)
+          </button>
+          <button
+            type="button"
+            class="sample-btn"
+            data-q="น้ำพริกอ่อง แบบต้นตำรับ"
+          >
+            น้ำพริกอ่อง แบบต้นตำรับ (สระไทย)
+          </button>
+          <button type="button" class="sample-btn" data-q="ต้มยำกุง">
+            ต้มยำกุง (พิมพ์ผิดไทย)
+          </button>
+          <button type="button" class="sample-btn" data-q="cloudflare edge">
+            cloudflare edge
+          </button>
+        </div>
+      </section>
+
+      <section class="stats">
+        <div class="stat">
+          <div class="stat-label">Documents</div>
+          <div class="stat-value" id="stat-docs">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Unique Terms</div>
+          <div class="stat-value" id="stat-terms">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Binary Index</div>
+          <div class="stat-value" id="stat-size">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Query Latency</div>
+          <div class="stat-value" id="stat-latency">-</div>
+        </div>
+      </section>
+
+      <section class="results" id="results"></section>
+    </div>
+
+    <script src="./lib/index.global.js"></script>
+    <script>
+      const { createIndex, loadIndex, highlight, createSnippet } = window.saraban;
+
+      const CURATED = [
+        {
+          id: "blog-1",
+          title: "สร้างระบบค้นหา Full-Text Search ภาษาไทยด้วย TypeScript",
+          body: "บทความนี้สอนการสร้าง Search Engine ที่รองรับการตัดคำภาษาไทยด้วย Intl.Segmenter และค้นหาคำพิมพ์ผิดได้เร็วมากในระดับมิลลิวินาทีโดยไม่ต้องติดตั้ง dependency เพิ่ม",
+          tags: ["typescript", "search", "thai"],
+        },
+        {
+          id: "blog-2",
+          title: "Understanding Finite State Transducers and BM25",
+          body: "Finite State Transducers compress unique terms by sharing prefixes and suffixes. Intersecting them with a Damerau-Levenshtein automaton enables sub-millisecond fuzzy search without scanning.",
+          tags: ["algorithms", "fst", "bm25"],
+        },
+        {
+          id: "blog-3",
+          title: "รวมสูตรอาหารเหนือ: น้ำพริกอ่อง และ ต้มยำกุ้ง",
+          body: "วิธีทำน\u0E4D\u0E49าพริกอ่องรสเด็ด กินกับผักสด เเบบต้นตำรับจากเชียงใหม่ พร้อมสูตรต้มยำกุ้งน้ำข้นหอมสมุนไพร",
+          tags: ["food", "thai", "recipe"],
+        },
+        {
+          id: "blog-4",
+          title: "Deploy Static Site Search บน Cloudflare Workers และ Edge",
+          body: "แนวทางการสร้างเว็บเอกสารแบบ Offline-first ที่โหลดไฟล์ดัชนีไบนารีขนาดเล็กมารันบน Browser หรือ Edge Runtime ได้ทันที",
+          tags: ["cloudflare", "edge", "offline"],
+        },
+        {
+          id: "blog-5",
+          title: "Delta Encoding และ Varint สำหรับบีบอัด Posting Lists",
+          body: "การบีบอัดรายการรหัสเอกสารลงใน Uint8Array ช่วยลดขนาดไฟล์ Index และลดการใช้ RAM ในเบราว์เซอร์ได้อย่างมหาศาล",
+          tags: ["compression", "binary", "performance"],
+        },
+        {
+          id: "blog-6",
+          title: "ทำไม Fuse.js ถึงช้าลงเมื่อค้นหาบทความยาวจำนวนมาก",
+          body: "ไลบรารีแบบ linear scan ต้องวนเทียบข้อความทีละรายการ ต่างจาก Inverted Index + FST ที่กระโดดไปยังบทความที่ตรงเงื่อนไขได้โดยตรง",
+          tags: ["benchmark", "search", "architecture"],
+        },
+        {
+          id: "blog-7",
+          title: "คู่มือสร้าง Table Search และ Filtering สำหรับเว็บแอป",
+          body: "ใช้ BM25 ร่วมกับ field boosting และ filter predicate เพื่อค้นหาข้อมูลในตารางที่มีหลายหมื่นแถวได้อย่างลื่นไหล",
+          tags: ["table", "ui", "search"],
+        },
+        {
+          id: "blog-8",
+          title: "จัดการรูปสระภาษาไทยในระบบค้นหา: สระอำ สระแอ และ ZWSP",
+          body: "ผู้ใช้อาจพิมพ์ นํ้า แทน น้ำ หรือ เเ แทน แ รวมถึงคัดลอกข้อความที่ติด Zero-width space มาด้วย Text Pipeline ที่ดีต้องจัดการให้เป็นมาตรฐานเดียวกัน",
+          tags: ["thai", "unicode", "nlp"],
+        },
+      ];
+
+      function generate5000() {
+        const th = ["ระบบค้นหา", "บทความ", "ภาษาไทย", "ประสิทธิภาพ", "ฐานข้อมูล", "อัลกอริทึม", "โครงสร้างข้อมูล", "การบีบอัด", "เว็บไซต์", "หน่วยความจำ"];
+        const en = ["typescript", "search", "transducer", "levenshtein", "bm25", "cloudflare", "edge", "offline", "compression", "benchmark"];
+        const out = [...CURATED];
+        for (let i = 0; i < 4992; i++) {
+          const t1 = th[i % th.length];
+          const t2 = th[(i * 7 + 3) % th.length];
+          const e1 = en[i % en.length];
+          const e2 = en[(i * 5 + 1) % en.length];
+          out.push({
+            id: `gen-${i}`,
+            title: `${t1} ${e1} และ ${t2} #${i}`,
+            body: `บทความตัวอย่างที่ ${i} อธิบายเรื่อง ${t1} ร่วมกับ ${e1} และ ${e2} เพื่อทดสอบความเร็วของ ${t2} บนเบราว์เซอร์`,
+            tags: [e1, e2],
+          });
+        }
+        return out;
+      }
+
+      let docsById = new Map();
+      let index = null;
+
+      function rebuild(mode) {
+        const docs = mode === "5000" ? generate5000() : CURATED;
+        docsById = new Map(docs.map((d) => [d.id, d]));
+
+        const built = createIndex({
+          fields: ["title", "body", "tags"],
+          boost: { title: 3, tags: 2, body: 1 },
+        })
+          .addAll(docs)
+          .build();
+
+        const bytes = built.toBytes();
+        index = loadIndex(bytes);
+        const st = index.stats();
+
+        document.getElementById("stat-docs").textContent =
+          st.documentCount.toLocaleString();
+        document.getElementById("stat-terms").textContent =
+          st.termCount.toLocaleString();
+        document.getElementById("stat-size").textContent =
+          `${(st.byteLength / 1024).toFixed(1)} KB`;
+
+        runSearch();
+      }
+
+      function escapeHtml(text) {
+        return text
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function runSearch() {
+        const q = document.getElementById("query").value.trim();
+        const fuzzyVal = document.getElementById("fuzzy").value;
+        const maxEditDistance =
+          fuzzyVal === "auto" ? "auto" : Number(fuzzyVal);
+        const operator = document.getElementById("operator").value;
+        const prefix = document.getElementById("prefix").checked
+          ? "last"
+          : false;
+        const container = document.getElementById("results");
+
+        if (!q) {
+          document.getElementById("stat-latency").textContent = "0.00 ms";
+          container.innerHTML =
+            '<div class="empty">พิมพ์คำค้นหา หรือกดตัวอย่างด้านบนเพื่อทดสอบ</div>';
+          return;
+        }
+
+        const t0 = performance.now();
+        const hits = index.search(q, {
+          limit: 15,
+          maxEditDistance,
+          operator,
+          prefix,
+        });
+        const dt = performance.now() - t0;
+        document.getElementById("stat-latency").textContent =
+          `${dt.toFixed(2)} ms`;
+
+        if (hits.length === 0) {
+          container.innerHTML =
+            '<div class="empty">ไม่พบบทความที่ตรงกับคำค้นหานี้</div>';
+          return;
+        }
+
+        container.innerHTML = hits
+          .map((hit) => {
+            const doc = docsById.get(hit.id);
+            const titleHtml = highlight(doc.title, hit, {
+              escapeHtml: true,
+            });
+            const bodyHtml = createSnippet(doc.body, hit, {
+              maxLength: 160,
+              escapeHtml: true,
+            });
+            const tagsHtml = hit.terms
+              .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
+              .join("");
+            return `
+              <article class="card">
+                <div class="card-head">
+                  <h3>${titleHtml}</h3>
+                  <span class="score">BM25: ${hit.score.toFixed(2)}</span>
+                </div>
+                <p class="snippet">${bodyHtml}</p>
+                <div class="tags">${tagsHtml}</div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      document.getElementById("query").addEventListener("input", runSearch);
+      document.getElementById("fuzzy").addEventListener("change", runSearch);
+      document.getElementById("operator").addEventListener("change", runSearch);
+      document.getElementById("prefix").addEventListener("change", runSearch);
+      document.getElementById("dataset").addEventListener("change", (e) => {
+        rebuild(e.target.value);
+      });
+      for (const btn of document.querySelectorAll(".sample-btn")) {
+        btn.addEventListener("click", () => {
+          document.getElementById("query").value = btn.dataset.q;
+          runSearch();
+        });
+      }
+
+      rebuild("curated");
+    </script>
+  </body>
+</html>

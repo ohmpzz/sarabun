@@ -1,0 +1,10 @@
+{
+  "name": "saraban-bench",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "fuse.js": "^7.1.0",
+    "lunr": "^2.3.9",
+    "minisearch": "^7.2.0"
+  }
+}

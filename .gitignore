@@ -1,0 +1,15 @@
+node_modules/
+dist/
+demo/lib/
+coverage/
+.DS_Store
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.env
+.env.*
+
+
+.agents/
+.claude/
+skills-lock.json

@@ -1,0 +1,104 @@
+{
+  "name": "saraban",
+  "version": "1.0.0",
+  "description": "Zero-dependency TypeScript full-text search engine for Thai and English. Built on FST, OSA Damerau-Levenshtein matching, compressed posting lists, and BM25.",
+  "keywords": [
+    "full-text-search",
+    "search-engine",
+    "fst",
+    "finite-state-transducer",
+    "levenshtein-automaton",
+    "damerau-levenshtein",
+    "fuzzy-search",
+    "bm25",
+    "thai",
+    "thai-search",
+    "offline-first",
+    "edge-runtime",
+    "zero-dependency",
+    "typescript"
+  ],
+  "homepage": "https://github.com/ohmpzz/konha#readme",
+  "bugs": {
+    "url": "https://github.com/ohmpzz/konha/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ohmpzz/konha.git"
+  },
+  "license": "MIT",
+  "author": "Ohm Piromrak",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "unpkg": "./dist/index.umd.js",
+  "jsdelivr": "./dist/index.umd.js",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/types/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/types-cjs/index.d.ts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./search": {
+      "import": {
+        "types": "./dist/types/search.d.ts",
+        "default": "./dist/search.js"
+      },
+      "require": {
+        "types": "./dist/types-cjs/search.d.ts",
+        "default": "./dist/search.cjs"
+      }
+    },
+    "./highlight": {
+      "import": {
+        "types": "./dist/types/highlight.d.ts",
+        "default": "./dist/highlight.js"
+      },
+      "require": {
+        "types": "./dist/types-cjs/highlight.d.ts",
+        "default": "./dist/highlight.cjs"
+      }
+    },
+    "./umd": "./dist/index.umd.js",
+    "./global": "./dist/index.global.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown && tsc -p tsconfig.build.json && node scripts/prepare-types.mjs",
+    "demo:prepare": "pnpm run build && node scripts/prepare-demo.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "check:dist": "node scripts/check-dist.mjs && tsc --ignoreConfig --noEmit --strict --target ES2022 --module ESNext --moduleResolution Bundler --lib ES2022,DOM scripts/check-dom-types.ts",
+    "eval": "pnpm run build && node eval/quality.mjs",
+    "bench": "pnpm run build && node bench/index.mjs",
+    "bench:compare": "pnpm run build && node bench/compare.mjs",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm run test && npm run build && npm run check:dist"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "playwright": "^1.66.1",
+    "tsdown": "^0.23.12",
+    "typescript": "7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
