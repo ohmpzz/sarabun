@@ -1,6 +1,6 @@
 {
   "name": "saraban",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency TypeScript full-text search engine for Thai and English. Built on FST, OSA Damerau-Levenshtein matching, compressed posting lists, and BM25.",
   "keywords": [
     "full-text-search",
@@ -18,13 +18,13 @@
     "zero-dependency",
     "typescript"
   ],
-  "homepage": "https://github.com/ohmpzz/konha#readme",
+  "homepage": "https://ohmpzz.github.io/sarabun/",
   "bugs": {
-    "url": "https://github.com/ohmpzz/konha/issues"
+    "url": "https://github.com/ohmpzz/sarabun/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ohmpzz/konha.git"
+    "url": "git+https://github.com/ohmpzz/sarabun.git"
   },
   "license": "MIT",
   "author": "Ohm Piromrak",
